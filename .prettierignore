@@ -1,1 +1,12 @@
-packages/db/src/generated/
+bin/
+node_modules/
+.next/
+dist/
+.turbo/
+pnpm-lock.yaml
+**/pnpm-lock.yaml
+**/package-lock.json
+apps/web/prisma/generated/
+apps/web/prisma/migrations/
+apps/web/public/
+apps/web/tsconfig.tsbuildinfo
