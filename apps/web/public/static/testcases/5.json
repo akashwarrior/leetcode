@@ -1,8 +1,0 @@
-{
-  "id": 5,
-  "input": {
-    "nums": [11,15,2,7],
-    "target": 9
-  },
-  "expectedAnswer": [0,1]
-}

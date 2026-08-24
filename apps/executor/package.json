@@ -1,18 +1,14 @@
 {
   "name": "executor",
-  "module": "src/index.ts",
-  "type": "module",
+  "private": true,
   "scripts": {
-    "dev": "bun run src/index.ts"
-  },
-  "dependencies": {
-    "@codearena/redis": "workspace:*",
-    "@codearena/db": "workspace:*"
-  },
-  "devDependencies": {
-    "@types/bun": "latest"
-  },
-  "peerDependencies": {
-    "typescript": "^5"
+    "dev": "pnpm docker:build && pnpm docker:run",
+    "start": "pnpm docker:run",
+    "docker:build": "docker build -t bitwise-executor .",
+    "docker:run": "env_file=\"\"; [ ! -f .env ] || env_file=\"--env-file .env\"; docker run --rm --init --name bitwise-executor --privileged --network host $env_file bitwise-executor",
+    "build": "go build -o bin/executor .",
+    "lint": "test -z \"$(gofmt -l .)\"",
+    "check-types": "go vet ./...",
+    "test": "go test ./..."
   }
 }

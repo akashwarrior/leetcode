@@ -1,26 +1,20 @@
 {
-  "name": "codearena",
+  "name": "bitwise",
   "private": true,
   "scripts": {
     "build": "turbo run build",
     "dev": "turbo run dev",
     "lint": "turbo run lint",
-    "format": "prettier --write \"**/*.{ts,tsx,md}\" --tab-width=2",
-    "check-types": "turbo run check-types",
-    "prepare": "husky"
-  },
-  "lint-staged": {
-    "*.{ts,tsx,md}": "prettier --write --tab-width=2"
+    "format": "prettier --write \"**/*.{ts,tsx,md}\"",
+    "check-types": "turbo run check-types"
   },
   "devDependencies": {
-    "husky": "^9.1.7",
-    "lint-staged": "^16.4.0",
-    "prettier": "^3.8.1",
-    "turbo": "^2.9.3",
-    "typescript": "5.9.2"
+    "prettier": "3.9.6",
+    "turbo": "^2.11.14",
+    "typescript": "7.0.2"
   },
-  "packageManager": "pnpm@10.33.0",
+  "packageManager": "pnpm@11.25.0",
   "engines": {
-    "node": ">=18"
+    "node": ">=24"
   }
 }
