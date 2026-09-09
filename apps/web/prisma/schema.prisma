@@ -33,6 +33,7 @@ model User {
   contestParticipations ContestParticipation[]
   notifications         Notification[]
 
+  @@index([rating(sort: Desc)])
   @@map("user")
 }
 
@@ -226,6 +227,7 @@ model Submission {
 
   @@index([userId, problemId, contestId, createdAt(sort: Desc)])
   @@index([contestId, userId, problemId, status])
+  @@index([status, updatedAt])
 }
 
 model Tag {
@@ -247,7 +249,7 @@ model UserProblem {
 
   @@unique([userId, problemId])
   @@index([userId, status])
-  @@index([userId, createdAt(sort: Desc)])
+  @@index([userId, updatedAt(sort: Desc)])
 }
 
 enum Difficulty {
