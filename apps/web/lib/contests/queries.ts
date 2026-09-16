@@ -47,7 +47,7 @@ export const standingsQuery = {
   orderBy: [
     { score: "desc" },
     { penalty: "asc" },
-    { registeredAt: "asc" },
+    { createdAt: "asc" },
     { id: "asc" },
   ],
   take: 100,

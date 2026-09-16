@@ -17,10 +17,10 @@ model User {
   updatedAt     DateTime
   username      String   @unique
   githubUrl     String?
-  role          Role     @default(USER)
+  role          UserRole @default(USER)
   streak        Int      @default(0)
   globalRank    Int?
-  rating        Int      @default(0)
+  rating        Int      @default(1500)
 
   onboardedAt DateTime?
   preferences Json?
@@ -90,7 +90,7 @@ model Activity {
   id              String   @id @default(cuid())
   userId          String
   date            DateTime @db.Date
-  submissionCount Int      @default(1)
+  submissionCount Int      @default(0)
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
@@ -99,18 +99,18 @@ model Activity {
 }
 
 model Notification {
-  id        String    @id @default(cuid())
+  id        String           @id @default(cuid())
   userId    String
-  type      String
+  type      NotificationType
   title     String
   body      String?
   href      String?
-  readAt    DateTime?
-  createdAt DateTime  @default(now())
+  read      Boolean          @default(false)
+  createdAt DateTime         @default(now())
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  @@index([userId, readAt])
+  @@index([userId, read, createdAt(sort: Desc)])
   @@index([userId, createdAt(sort: Desc)])
 }
 
@@ -131,22 +131,23 @@ model Contest {
   submissions    Submission[]
 
   @@index([isHidden, startTime])
+  @@index([isHidden, endTime])
 }
 
 model ContestParticipation {
-  id           String   @id @default(cuid())
-  userId       String
-  contestId    String
-  score        Int      @default(0)
-  penalty      Int      @default(0)
-  rank         Int?
-  registeredAt DateTime @default(now())
+  id        String   @id @default(cuid())
+  userId    String
+  contestId String
+  score     Int      @default(0)
+  penalty   Int      @default(0)
+  rank      Int?
+  createdAt DateTime @default(now())
 
   contest Contest @relation(fields: [contestId], references: [id], onDelete: Cascade)
   user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([userId, contestId])
-  @@index([contestId, score, penalty])
+  @@index([contestId, score(sort: Desc), penalty(sort: Asc)])
 }
 
 model ContestProblem {
@@ -154,7 +155,7 @@ model ContestProblem {
   contestId String
   problemId String
   order     Int
-  points    Int    @default(0)
+  points    Int    @default(1)
 
   contest Contest @relation(fields: [contestId], references: [id], onDelete: Cascade)
   problem Problem @relation(fields: [problemId], references: [id], onDelete: Cascade)
@@ -169,12 +170,12 @@ model Problem {
   title            String
   difficulty       Difficulty
   isHidden         Boolean    @default(true)
-  timeLimitMs      Int
-  memoryLimitKb    Int
+  timeLimitMs      Int        @default(2000)
+  memoryLimitKb    Int        @default(262144)
   totalSubmissions Int        @default(0)
   totalAccepted    Int        @default(0)
   markdown         String     @db.Text
-  hints            String[]
+  hints            String[]   @default([])
   signature        Json
   testCases        Json
   starterCodes     Json
@@ -187,7 +188,8 @@ model Problem {
   userProblems    UserProblem[]
   tags            Tag[]            @relation("ProblemToTag")
 
-  @@index([isHidden, difficulty])
+  @@index([isHidden, title])
+  @@index([isHidden, difficulty, title])
 }
 
 model Language {
@@ -200,33 +202,30 @@ model Language {
 }
 
 model Submission {
-  id                       String           @id @default(cuid())
-  userId                   String
-  problemId                String
-  languageId               String
-  sourceCode               String
-  status                   SubmissionStatus @default(QUEUED)
-  timeInMs                 Int?
-  memoryInKb               Int?
-  passedTestCases          Int              @default(0)
-  totalTestCases           Int              @default(0)
-  firstFailedTestCaseOrder Int?
-  stdout                   String?          @db.VarChar(16000)
-  stderr                   String?          @db.VarChar(16000)
-  actualOutput             String?          @db.VarChar(16000)
-  expectedOutput           String?          @db.VarChar(16000)
-  compileLog               String?          @db.VarChar(32000)
-  contestId                String?
-  createdAt                DateTime         @default(now())
-  updatedAt                DateTime         @updatedAt
+  id              String           @id @default(cuid())
+  userId          String
+  problemId       String
+  languageId      String
+  sourceCode      String
+  status          SubmissionStatus
+  timeInMs        Int?
+  memoryInKb      Int?
+  passedTestCases Int              @default(0)
+  totalTestCases  Int              @default(0)
+  firstFailedCase Int?
+  errorMessage    String?          @db.VarChar(32000)
+  contestId       String?
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
 
   contest  Contest? @relation(fields: [contestId], references: [id], onDelete: SetNull)
   language Language @relation(fields: [languageId], references: [id])
   problem  Problem  @relation(fields: [problemId], references: [id], onDelete: Cascade)
   user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  @@index([userId, problemId, contestId, createdAt(sort: Desc)])
+  @@index([userId, problemId, createdAt(sort: Desc)])
   @@index([contestId, userId, problemId, status])
+  @@index([contestId, createdAt])
   @@index([status, updatedAt])
 }
 
@@ -258,6 +257,13 @@ enum Difficulty {
   HARD
 }
 
+enum NotificationType {
+  WELCOME
+  RATING
+  CONTEST_STARTING
+  SYSTEM
+}
+
 enum ProblemStatus {
   SOLVED
   ATTEMPTED
@@ -274,7 +280,7 @@ enum SubmissionStatus {
   COMPILATION_ERROR
 }
 
-enum Role {
+enum UserRole {
   ADMIN
   USER
 }

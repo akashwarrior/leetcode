@@ -309,7 +309,7 @@ func persistSubmission(ctx context.Context, pg *pgxpool.Pool, submissionID strin
 		UPDATE "Submission"
 		SET status = $1, "timeInMs" = $2, "memoryInKb" = $3,
 		    "passedTestCases" = $4, "totalTestCases" = $5,
-		    "firstFailedTestCaseOrder" = $6, "compileLog" = $7,
+		    "firstFailedCase" = $6, "errorMessage" = $7,
 		    "updatedAt" = CURRENT_TIMESTAMP
 		WHERE id = $8 AND status IN ('QUEUED', 'RUNNING')
 		RETURNING "userId", "problemId", "contestId", "createdAt"
@@ -419,7 +419,7 @@ func scoreContest(ctx context.Context, tx pgx.Tx, userID, contestID string) erro
 func expireStaleSubmissions(ctx context.Context, pg *pgxpool.Pool) error {
 	tag, err := pg.Exec(ctx, `
 		UPDATE "Submission"
-		SET status = 'RUNTIME_ERROR', "compileLog" = $1, "updatedAt" = CURRENT_TIMESTAMP
+		SET status = 'RUNTIME_ERROR', "errorMessage" = $1, "updatedAt" = CURRENT_TIMESTAMP
 		WHERE status IN ('QUEUED', 'RUNNING')
 		  AND "updatedAt" < CURRENT_TIMESTAMP - make_interval(secs => $2)
 	`, judgeFailureMessage, orphanAge.Seconds())
