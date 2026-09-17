@@ -26,6 +26,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { cn } from "cn";
 import { CommandSearch } from "./command-search";
+import { NotificationBell } from "./notification-bell";
 import { ThemeToggle } from "./theme-toggle";
 
 function getInitials(name: string) {
@@ -157,6 +158,7 @@ export function SiteHeader({
           <ThemeToggle />
           {user ? (
             <>
+              <NotificationBell userId={user.id} />
               <UserMenu user={user} />
             </>
           ) : (
