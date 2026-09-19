@@ -22,9 +22,6 @@ model User {
   globalRank    Int?
   rating        Int      @default(1500)
 
-  onboardedAt DateTime?
-  preferences Json?
-
   sessions              Session[]
   accounts              Account[]
   submissions           Submission[]
