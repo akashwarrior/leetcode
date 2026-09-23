@@ -1,0 +1,61 @@
+name: bitwise
+
+# Next.js and Prisma run on the host. Start the databases first, apply
+# migrations, then start the executor. See README.md for the commands.
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-bitwise}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-bitwise}
+      POSTGRES_DB: ${POSTGRES_DB:-bitwise}
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", 'pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"']
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "127.0.0.1:${REDIS_PORT:-6379}:6379"
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  executor:
+    build:
+      context: apps/executor
+    privileged: true
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-bitwise}:${POSTGRES_PASSWORD:-bitwise}@postgres:5432/${POSTGRES_DB:-bitwise}
+      REDIS_URL: redis://redis:6379
+      REDIS_STREAM_GROUP: code-executors
+      EXECUTION_RESULT_TTL_SECONDS: ${EXECUTION_RESULT_TTL_SECONDS:-900}
+      REDIS_PENDING_MIN_IDLE_SECONDS: "120"
+      COMPILE_TIME_LIMIT: "15"
+      COMPILE_MEMORY_LIMIT: "1048576"
+      MAX_TOTAL_TIME_LIMIT_MS: "60000"
+      WORKER_COUNT: "2"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+  redisdata:
