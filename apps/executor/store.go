@@ -322,6 +322,10 @@ func persistSubmission(ctx context.Context, pg *pgxpool.Pool, submissionID strin
 		return fmt.Errorf("finalize submission: %w", err)
 	}
 
+	if result.Status == statusJudgeError {
+		return tx.Commit(ctx)
+	}
+
 	if _, err = tx.Exec(ctx, `
 		UPDATE "Problem"
 		SET "totalSubmissions" = "totalSubmissions" + 1,
@@ -384,7 +388,7 @@ func scoreContest(ctx context.Context, tx pgx.Tx, userID, contestID string) erro
 			FROM "Submission"
 			WHERE "contestId" = $1 AND "userId" = $2
 			  AND "createdAt" >= $3 AND "createdAt" < $4
-			  AND status NOT IN ('QUEUED', 'RUNNING')
+			  AND status NOT IN ('QUEUED', 'RUNNING', 'JUDGE_ERROR')
 		), solutions AS (
 			SELECT "problemId", FLOOR(EXTRACT(EPOCH FROM (solved - $3)) / 60)
 			       + COUNT(*) FILTER (WHERE "createdAt" < solved) * $5::integer AS penalty
@@ -419,7 +423,7 @@ func scoreContest(ctx context.Context, tx pgx.Tx, userID, contestID string) erro
 func expireStaleSubmissions(ctx context.Context, pg *pgxpool.Pool) error {
 	tag, err := pg.Exec(ctx, `
 		UPDATE "Submission"
-		SET status = 'RUNTIME_ERROR', "errorMessage" = $1, "updatedAt" = CURRENT_TIMESTAMP
+		SET status = 'JUDGE_ERROR', "errorMessage" = $1, "updatedAt" = CURRENT_TIMESTAMP
 		WHERE status IN ('QUEUED', 'RUNNING')
 		  AND "updatedAt" < CURRENT_TIMESTAMP - make_interval(secs => $2)
 	`, judgeFailureMessage, orphanAge.Seconds())

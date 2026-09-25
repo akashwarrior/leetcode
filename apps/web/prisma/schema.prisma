@@ -8,19 +8,18 @@ datasource db {
 }
 
 model User {
-  id            String   @id
+  id            String    @id
   name          String
-  email         String   @unique
-  emailVerified Boolean  @default(false)
+  email         String    @unique
+  emailVerified Boolean   @default(false)
   image         String?
-  createdAt     DateTime @default(now())
+  createdAt     DateTime  @default(now())
   updatedAt     DateTime
-  username      String   @unique
+  username      String    @unique
   githubUrl     String?
-  role          UserRole @default(USER)
-  streak        Int      @default(0)
+  role          UserRole  @default(USER)
   globalRank    Int?
-  rating        Int      @default(1500)
+  rating        Int       @default(1500)
 
   sessions              Session[]
   accounts              Account[]
@@ -92,7 +91,6 @@ model Activity {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([userId, date])
-  @@index([userId, date])
 }
 
 model Notification {
@@ -275,6 +273,7 @@ enum SubmissionStatus {
   MEMORY_LIMIT_EXCEEDED
   RUNTIME_ERROR
   COMPILATION_ERROR
+  JUDGE_ERROR
 }
 
 enum UserRole {

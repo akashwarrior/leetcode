@@ -57,7 +57,7 @@ export async function countProblems(solvedBy?: string) {
 export async function getUserLanguageStats(userId: string) {
   const groups = await prisma.submission.groupBy({
     by: ["languageId", "status"],
-    where: { userId, status: { notIn: ["QUEUED", "RUNNING"] } },
+    where: { userId, status: { notIn: ["QUEUED", "RUNNING", "JUDGE_ERROR"] } },
     _count: { _all: true },
   });
 

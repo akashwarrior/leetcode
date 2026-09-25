@@ -107,6 +107,7 @@ export async function finalizeContestRatings(
           submissions: {
             some: {
               contestId,
+              status: { not: "JUDGE_ERROR" },
               createdAt: { gte: contest.startTime, lt: contest.endTime },
             },
           },

@@ -58,6 +58,7 @@ export const SUBMISSION_STATUS_LABELS: Record<SubmissionStatus, string> = {
   WRONG_ANSWER: "Wrong Answer",
   TIME_LIMIT_EXCEEDED: "Time Limit Exceeded",
   MEMORY_LIMIT_EXCEEDED: "Memory Limit Exceeded",
+  JUDGE_ERROR: "Judge Error",
   RUNTIME_ERROR: "Runtime Error",
   COMPILATION_ERROR: "Compilation Error",
 };

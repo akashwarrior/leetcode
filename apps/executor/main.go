@@ -37,6 +37,7 @@ const (
 	statusTimeLimitExceeded   = "TIME_LIMIT_EXCEEDED"
 	statusMemoryLimitExceeded = "MEMORY_LIMIT_EXCEEDED"
 	statusRuntimeError        = "RUNTIME_ERROR"
+	statusJudgeError          = "JUDGE_ERROR"
 	statusCompilationError    = "COMPILATION_ERROR"
 )
 
@@ -187,7 +188,7 @@ func handleNext(ctx context.Context, rdb *redis.Client, pg *pgxpool.Pool, cfg co
 	}
 
 	slog.Error("execution job failed permanently", "id", j.ID, "attempts", attempts, "err", err)
-	failed := judgeResult{Status: statusRuntimeError, ErrorMessage: judgeFailureMessage, StoredError: judgeFailureMessage}
+	failed := judgeResult{Status: statusJudgeError, ErrorMessage: judgeFailureMessage, StoredError: judgeFailureMessage}
 	if err := saveVerdict(jobCtx, rdb, pg, cfg, j, failed); err != nil {
 		slog.Error("could not record job failure", "id", j.ID, "err", err)
 		pause(ctx, 5*time.Second)

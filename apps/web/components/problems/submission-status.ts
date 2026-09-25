@@ -65,4 +65,5 @@ export const SUBMISSION_STATUS_CONFIG: Record<
   },
   RUNTIME_ERROR: errorStatus,
   COMPILATION_ERROR: errorStatus,
+  JUDGE_ERROR: errorStatus,
 };

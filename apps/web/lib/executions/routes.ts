@@ -239,7 +239,7 @@ export async function createSubmission(request: Request, contestSlug?: string) {
       await prisma.submission
         .updateMany({
           where: { id: submission.id, status: "QUEUED" },
-          data: { status: "RUNTIME_ERROR", errorMessage: failureMessage },
+          data: { status: "JUDGE_ERROR", errorMessage: failureMessage },
         })
         .catch((err) =>
           console.error("Failed to mark unqueued submission as error:", err),
