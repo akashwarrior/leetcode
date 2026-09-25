@@ -16,7 +16,8 @@
     "make-admin": "tsx scripts/make-admin.ts",
     "rotate-daily": "tsx scripts/rotate-daily.ts",
     "finalize-contests": "tsx scripts/finalize-contests.ts",
-    "format:schema": "prisma format"
+    "format:schema": "prisma format",
+    "test": "tsx --test tests/*.test.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
