@@ -10,8 +10,6 @@
     "check-types": "next typegen && tsc --noEmit",
     "generate": "prisma generate",
     "migrate": "prisma migrate dev",
-    "migrate:deploy": "prisma migrate deploy",
-    "migrate:reset": "prisma migrate reset",
     "seed": "prisma db seed",
     "make-admin": "tsx scripts/make-admin.ts",
     "rotate-daily": "tsx scripts/rotate-daily.ts",
